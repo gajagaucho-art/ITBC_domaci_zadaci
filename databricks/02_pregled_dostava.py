@@ -18,4 +18,3 @@ spark.sql('''select count(*) as br_dostava,z.region
 
 
 # Imamo 5 redova jer grupisemo po gradovima 
-
