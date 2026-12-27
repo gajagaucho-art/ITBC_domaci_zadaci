@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: fact_mesecne_dostave_po_zoni
+    description: >
+      Incremental činjenični model mesečnih agregata dostava po zonama. Jedan red
+      predstavlja jednu jedinstvenu kombinaciju meseca isporuke i zone.
+       Materijalizacija 'incremental' znači da dbt pri prvom pokretanju
+      kreira tabelu i obrađuje sve podatke iz fact_dostave, a pri svakom narednom
+      pokretanju obrađuje samo nove ili poslednje dostupne mesece .
+       Na taj način se već obrađeni redovi ažuriraju umesto da se dodaju kao duplikati.
+    columns:
+      - name: mesec_key
+        description: "Mesec isporuke izveden iz datum_key u formatu YYYY-MM."
+      - name: zona_key
+        description: "Identifikator zone isporuke (preuzet iz dropoff_zona_key)."
+      - name: broj_dostava
+        description: "Ukupan broj dostava u datom mesecu i zoni (broj isporuka)."
+      - name: ukupna_udaljenost_km
+        description: "Zbir pređenih kilometara za sve dostave u datom mesecu i zoni (km)."
+      - name: prosecna_udaljenost_km
+        description: "Prosečna udaljenost po dostavi, zaokružena na dve decimale (km)."
+
+  - name: agg_dostave_po_nacinu_placanja
+    description: >
+      View model sa agregiranim metrikama dostava po načinu plaćanja. Jedan red
+      predstavlja jedan način plaćanja (payment_type).
+    columns:
+      - name: payment_type
+        description: "Način plaćanja korišćen za dostavu."
+      - name: broj_dostava
+        description: "Ukupan broj dostava za dati način plaćanja (broj isporuka)."
+      - name: ukupna_vrednost
+        description: "Ukupna vrednost porudžbina/dostava (order_value) za dati način plaćanja."
+      - name: prosecna_vrednost_dostave
+        description: "Prosečna vrednost dostave za dati način plaćanja."
+      - name: procenat_u_ukupnom_broju
+        description: "Procentualni udeo datog načina plaćanja u ukupnom broju svih dostava (%)."
+
+  - name: agg_vrednost_po_sluzbi
+    description: >
+      Agregirani model performansi kurirskih službi. Jedan red predstavlja jednu
+      kurirsku službu sa ukupnim brojem dostava, naplaćenim iznosom i brojem
+      dostava po zonama (generisano pomoću Jinja liste i for petlje).
+    columns:
+      - name: naziv_kurirske_sluzbe
+        description: "Naziv kurirske službe ."
+      - name: ukupan_broj_dostava
+        description: "Ukupan broj dostava koje je izvršila kurirska služba ."
+      - name: ukupan_iznos_naplacen
+        description: "Ukupan naplaćen iznos za dostave (suma delivery_fee) (RSD / novčana jedinica)."
+      - name: zona_1
+        description: "Broj dostava izvršenih u zoni zona_1."
+      - name: zona_2
+        description: "Broj dostava izvršenih u zoni zona_2."
+      - name: zona_3
+        description: "Broj dostava izvršenih u zoni zona_3."
+
+  - name: agg_dostave_po_zoni
+    description: >
+      Agregirani model metrika dostava po zoni isporuke. Jedan red predstavlja
+      jednu zonu . U zavisnosti od Jinja promenljive
+      samo_skupi_paketi, model prikazuje ili samo dostave sa order_value > 1000
+      (true) ili sve dostave (false).
+    columns:
+      - name: zona_key
+        description: "Identifikator zone isporuke (preuzet iz dropoff_zona_key)."
+      - name: broj_dostava
+        description: "Ukupan broj dostava u datoj zoni (broj isporuka)."
+      - name: prosecna_vrednost_dostave
+        description: "Prosečna vrednost dostave u datoj zoni (RSD / novčana jedinica)."
+      - name: prosecno_trajanje_min
+        description: "Prosečno trajanje dostave u datoj zoni."
